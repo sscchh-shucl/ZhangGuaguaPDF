@@ -1,0 +1,14 @@
+.flow-info {font-size:12px;line-height:26px;text-align:center;background:#eff6ff;color:#234b8a}
+.flow-error {color:#972c13;background:#fff3ea}
+.flow-scroll {overflow:auto;flex:1;min-height:0;padding:22px;background:#e5e9ef;overflow-anchor:none}
+.flow-paper {margin:auto;position:relative}
+.flow-sheet,.flow-native,.flow-block {position:absolute;width:100%;left:0}
+.flow-sheet {background:white;box-shadow:0 1px 5px #0f172a30}
+.flow-sheet span {position:absolute;top:100%;line-height:32px;width:100%;text-align:center;color:#475569;font-size:12px}
+.flow-native {pointer-events:none;overflow:hidden}
+.flow-native img {position:absolute;left:0;max-width:none}
+.flow-block {cursor:text;outline:1px dashed #6795c790;outline-offset:1px}
+.flow-block:hover,.flow-block.is-writing {outline:1.5px solid #2563eb}
+.flow-block.is-writing {background:white;z-index:3}
+.flow-block .direct-type {overflow-y:auto;scrollbar-width:none}
+

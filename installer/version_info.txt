@@ -1,0 +1,13 @@
+VSVersionInfo(
+    ffi=FixedFileInfo(filevers=(2,3,0,0), prodvers=(2,3,0,0), mask=63, flags=0, OS=0x40004, fileType=1, subtype=0, date=(0,0)),
+    kids=[
+        StringFileInfo([StringTable('080404B0', [
+            StringStruct('FileDescription', '张瓜瓜PDF'),
+            StringStruct('FileVersion', '2.3.0'),
+            StringStruct('OriginalFilename', 'PDFStudioPro.exe'),
+            StringStruct('ProductName', '张瓜瓜PDF'),
+            StringStruct('ProductVersion', '2.3.0')
+        ])]),
+        VarFileInfo([VarStruct('Translation', [2052,1200])])
+    ]
+)

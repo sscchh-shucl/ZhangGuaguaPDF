@@ -1,0 +1,33 @@
+[project]
+name = "pdf-studio-pro"
+version = "1.0.0"
+description = "本地离线全能 PDF 增强工作台，补齐 Stirling-PDF 在中文 OCR、高保真转 Word、中文办公签章、表单识别与页面精修方面的能力"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.17",
+    "pydantic>=2.9.0",
+    "httpx>=0.27.2",
+    "pymupdf>=1.24.13",
+    "pillow>=10.4.0",
+    "numpy>=1.26.4",
+    "rapidocr-onnxruntime>=1.4.0",
+    "pdf2docx>=0.5.8",
+    "python-docx>=1.1.2",
+    "opencv-python-headless>=4.10.0.84",
+    "pystray>=0.19.5",
+    "pywebview>=5.3.2",
+    "openpyxl>=3.1.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.3",
+    "httpx>=0.27.2",
+    "pyinstaller>=6.11.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

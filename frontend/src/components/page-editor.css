@@ -1,0 +1,61 @@
+.edit-strip {
+  display:flex; align-items:center; gap:5px; min-height:42px; flex-shrink:0;
+  padding:5px 14px; overflow-x:auto; white-space:nowrap; background:white;
+  border-bottom:1px solid #d6dfec; color:#41516b; font-size:12px;
+}
+.edit-strip label,.edit-strip button {display:inline-flex;align-items:center;gap:5px}
+.edit-strip button,.edit-strip select,.edit-strip input:not([type=range]) {
+  font:inherit; color:inherit; border:1px solid #cdd7e4; border-radius:5px;
+  padding:3px 6px; height:28px; background:white;
+}
+.edit-strip button {border-color:transparent;cursor:pointer;justify-content:center;flex-shrink:0}
+.edit-strip select {width:118px}
+.edit-strip button:hover,.edit-strip button[aria-pressed=true] {color:#1d4ed8;background:#e5efff;border-color:#bfd4fc}
+.edit-strip .remove {color:#bb293a}
+.edit-strip .finish {color:#1756bc;background:#eef5ff}
+.edit-strip input[type=number] {width:58px}
+.edit-strip input[type=color] {padding:2px;width:30px;cursor:pointer}
+.edit-help {color:#52647c}
+.object-layer,.clean-background {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+.clean-background {z-index:1}
+.object-layer {z-index:6}
+.object-layer.selecting,.object-layer.placing {pointer-events:auto}
+.object-layer.placing {cursor:crosshair}
+.placing .page-object,.preview .page-object {pointer-events:none}
+.page-object {position:absolute;box-sizing:border-box}
+.selecting .page-object {outline:1px dashed rgba(49,109,209,.34);touch-action:none}
+.page-object.text {z-index:2;cursor:text}
+.page-object.image {z-index:1;cursor:move}
+.selecting .page-object.image {outline-color:#12918391}
+.selecting .page-object.changed {outline-color:#3082e7}
+.selecting .page-object:hover,.selecting .page-object.selected {outline:1.5px solid #2563eb}
+.selecting .page-object.selected {z-index:3}
+.direct-type,.direct-copy {
+  position:absolute;left:0;width:100%;height:100%;min-width:0;min-height:0;
+  margin:0;padding:0;border:0;outline:none;box-shadow:none;
+  overflow:hidden;white-space:pre;resize:none;background:transparent;
+  user-select:text;cursor:text;caret-color:#1d4ed8;box-sizing:border-box;
+}
+.direct-type {touch-action:auto}
+.direct-type[wrap=hard] {white-space:pre-wrap}
+.selecting .page-object[data-lines]:not(.selected):not(:hover) {outline-color:#86a9e2}
+.edit-unit {display:inline-flex;padding:2px;gap:2px;background:#e9eff8;border-radius:6px}
+.edit-unit .rbtn {padding:3px 9px}
+.edit-unit .rbtn.active {background:#fff;color:#17489a;box-shadow:0 1px 2px #1b43811a}
+.edit-count {font-size:12px;color:#225ead;padding:0 6px;white-space:nowrap}
+.direct-copy,.direct-picture {pointer-events:none}
+.direct-picture {display:block;position:absolute;left:50%;top:50%;max-width:none;max-height:none}
+.move-grip,.size-grip {position:absolute;touch-action:none;box-sizing:border-box}
+.move-grip {top:-20px;left:-1px;padding:3px 6px;background:#2563eb;color:white;border-radius:4px;cursor:move;display:flex}
+.size-grip {width:10px;height:10px;border:1.5px solid #2563eb;border-radius:2px;background:white;box-shadow:0 1px 3px #19345940}
+.size-grip.e {right:-10px;top:calc(50% - 5px);cursor:ew-resize}
+.size-grip.ne {right:-5px;top:-5px;cursor:nesw-resize}
+.size-grip.nw {left:-5px;top:-5px;cursor:nwse-resize}
+.size-grip.sw {left:-5px;bottom:-5px;cursor:nesw-resize}
+.size-grip.se {right:-5px;bottom:-5px;cursor:nwse-resize}
+.flow-warning {position:absolute;z-index:6;right:0;top:-28px;display:flex;align-items:center;gap:6px;
+  height:26px;padding:0 8px;background:#fffbeb;border:1px solid #edbe6a;border-radius:5px;color:#854d0e;
+  font-size:12px;white-space:nowrap;cursor:default}
+.flow-warning button {border:0;background:none;color:#1d4ed8;font:inherit;cursor:pointer;padding:0}
+.edit-page-note {position:absolute;top:5px;left:6px;background:#eff6ffed;color:#275191;font-size:12px;padding:4px 9px;border-radius:4px;pointer-events:none;z-index:4}
+@media print {.edit-strip,.flow-warning,.move-grip,.size-grip,.edit-page-note{display:none}.page-object{outline:none!important}}
