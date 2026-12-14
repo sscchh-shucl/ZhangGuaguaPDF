@@ -1,3 +1,6 @@
+.flow-join {background:#215ac7;color:white;border:0;border-radius:4px;margin:3px 12px;padding:4px 12px;font-size:13px;cursor:pointer}
+.flow-join:disabled {opacity:.55}
+.flow-block.is-linked {outline:2px solid #2563eb}
 .flow-info {font-size:12px;line-height:26px;text-align:center;background:#eff6ff;color:#234b8a}
 .flow-error {color:#972c13;background:#fff3ea}
 .flow-scroll {overflow:auto;flex:1;min-height:0;padding:22px;background:#e5e9ef;overflow-anchor:none}

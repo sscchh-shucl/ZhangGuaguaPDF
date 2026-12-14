@@ -25,6 +25,7 @@ export interface TextItem extends Item {
   firstIndent?: number;
   originalRects?: Box[];
   sourceIds?: string[];
+  joinedIds?: string[];
   sourceStarts?: number[];
   fixedWidth?: boolean;
   wrapped?: string;
@@ -159,7 +160,8 @@ export function usePageEdits(doc: string | null, enabled: boolean, error: (messa
     const item = next.kind==='text' && focus?.item.id===next.id
       ? layout(next,focus.width,focus.height) : next;
     set(h=>{
-      const items=h.items.filter(i=>i.id!==item.id);
+      const merged=item.kind==='text'?item.joinedIds:undefined;
+      const items=h.items.filter(i=>i.id!==item.id&&!merged?.includes(i.id));
       if(!remove) items.push(item);
       return {past:[...h.past.slice(-79),h.items], items, future:[]};
     });

@@ -88,3 +88,35 @@ def test_protect_forms(tmp_path):
     with pytest.raises(ValidationError):
         plan(path,[],extract_text)
 
+
+@pytest.mark.parametrize("number",["1", "- 1 -", "Page 1 of 2", "1 / 2"])
+def test_join_over_footer(tmp_path, number):
+    path = tmp_path/"join.pdf"
+    with fitz.open() as doc:
+        for i in range(2):
+            p=doc.new_page(width=400,height=450)
+            p.insert_text((40,19),"Header",fontsize=9)
+            p.draw_line((40,402),(360,402),width=.6)
+            p.insert_text((170,418),number.replace("1",str(i+1)),fontsize=9)
+            if not i:
+                p.insert_text((40,377),"A paragraph that continues",fontsize=14)
+            else:
+                p.insert_text((40,62),"on the next page.",fontsize=14)
+                p.insert_text((40,110),"Separate text.",fontsize=14)
+        doc.save(path)
+    layout=plan(path,[],extract_text)
+    head,tail,other=layout["fields"].values()
+    assert layout["nextIds"][head["id"]]==tail["id"]
+    edit=EditableTextEdit(**head,joinedIds=[tail["id"]],newText="A revised paragraph\nwith continuation\non another page.")
+    result=plan(path,[edit],extract_text)
+    assert len(result["pages"])==2
+    render(path,tmp_path/"joined.pdf",result,[edit])
+    with fitz.open(tmp_path/"joined.pdf") as doc:
+        for i,p in enumerate(doc):
+            assert p.get_text().count("Header")==1
+            assert p.get_text().splitlines()[-1]==number.replace("1",str(i+1))
+        assert doc[1].search_for("Separate text.")
+        assert doc[1].search_for("on another page.")
+        assert not doc[1].search_for("on the next page.")
+    with pytest.raises(ValidationError):
+        plan(path,[edit.model_copy(update={"joinedIds":[other["id"]]})],extract_text)

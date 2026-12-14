@@ -12,10 +12,24 @@ from app.core.security import ValidationError
 from app.service.page_edit import write_text
 
 
+_NUMBER = re.compile(
+    r"[-–—·(（ ]*(?:(?:第|page|p\.)\s*)?\d+(?:\s*页)?"
+    r"(?:\s*[,，/／]?\s*(?:共|of|/|／)\s*\d+\s*页?)?[-–—·)） ]*", re.I)
+
+
+def _number(t):
+    return (t["rect"][3] < .14 or t["rect"][1] > .86) and _NUMBER.fullmatch(t["text"])
+
+
 def _bands(page, extract):
     lines, groups, skipped = extract(page)
     if skipped:
         raise ValidationError("文档包含竖排或旋转文字，请使用固定版式编辑")
+    # A printed page number can be grouped with the last line by the line detector.
+    numbers = {t["id"] for t in lines if _number(t)}
+    if numbers:
+        from app.service.paragraphs import paragraphs
+        groups = paragraphs(page, [t for t in lines if t["id"] not in numbers])
     used = {key for group in groups for key in group["sourceIds"]}
     h = page.rect.height
     boxes = [(t["rect"][1]*h, t["rect"][3]*h, t)
@@ -78,8 +92,9 @@ def _analyze(path, stamp, extract):
             a, b, t = row["top"], row["bottom"], row["field"]
             label = _edge(row, h)
             repeated = label and edges[label] >= max(2, len(sheets)*.5)
-            page_no = label and re.fullmatch(r"[-–— ]*(?:第\s*)?#(?:\s*页)?[-–— ]*", label)
-            if b < .055*h or a > .945*h or repeated or page_no:
+            page_no = t and "originalRects" not in t and _number(t)
+            margin_rule = not t and b-a <= 3 and (b < .12*h or a > .88*h)
+            if b < .055*h or a > .945*h or repeated or page_no or margin_rule:
                 fixed.append({**row, "field": None, "y": a, "number": bool(page_no),
                               "digits": t if page_no and t["text"].isdecimal() else None})
                 if b < h/2:
@@ -113,6 +128,18 @@ def plan(path, edits, extract):
     changed = {e.id:e for e in edits}
     if len(changed) != len(edits) or any(e.id not in fields or fields[e.id]["page"] != e.page for e in edits):
         raise ValidationError("原文已变化，请重新打开文档后再编辑")
+    # Only consecutive body fields may share an edit. A blank page, a table or
+    # an image breaks the chain. Fixed page furniture never enters this order.
+    order = [r["id"] for body in bodies for r in (body or [{"id":None}])]
+    next_ids = {a:b for a,b in zip(order, order[1:]) if a in fields and b in fields}
+    consumed = set()
+    for edit in edits:
+        prev = edit.id
+        for key in edit.joinedIds:
+            if next_ids.get(prev) != key or key in consumed or key in changed:
+                raise ValidationError("只能合并连续正文，不能跨过图片、表格或空白页")
+            consumed.add(key)
+            prev = key
     pages = [[]]
     cursor = 0
     flowing = False
@@ -134,6 +161,10 @@ def plan(path, edits, extract):
         last = None
         for row in body:
             a,b,key = row["top"], row["bottom"], row["id"]
+            if key in consumed:
+                # The next paragraph keeps the gap after the original continuation.
+                last = b
+                continue
             edit = changed.get(key)
             if not flowing:
                 if i and last is None:
@@ -224,7 +255,7 @@ def plan(path, edits, extract):
                 continue
             items.append(row)
         items.sort(key=lambda s:s["y"])
-    return dict(width=w, height=h, fields=fields, pages=pages, sourceCount=len(bodies))
+    return dict(width=w, height=h, fields=fields, nextIds=next_ids, pages=pages, sourceCount=len(bodies))
 
 
 def _copy(src, dst, segment):

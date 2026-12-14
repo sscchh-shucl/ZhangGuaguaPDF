@@ -1,5 +1,5 @@
 ﻿#define MyAppName "张瓜瓜PDF"
-#define MyAppVersion "2.3.0"
+#define MyAppVersion "2.3.1"
 #define MyAppPublisher "张瓜瓜PDF"
 #define MyAppExeName "PDFStudioPro.exe"
 

@@ -27,6 +27,7 @@ class TextFormat(BaseModel):
 class EditableTextEdit(TextFormat):
     """原地修改或删除 PDF 已有文本块（留空 newText 即删除该文本块）。"""
     id: str = ""
+    joinedIds: list[str] = Field(default_factory=list, max_length=1500)
     rect: list[float] | None = Field(default=None, min_length=4, max_length=4)
 
     page: int = Field(..., ge=1)

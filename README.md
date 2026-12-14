@@ -1,12 +1,18 @@
 # 张瓜瓜PDF
 
-[下载 Windows x64 安装包（v2.3.0）](https://github.com/sscchh-shucl/ZhangGuaguaPDF/releases/download/v2.3.0/ZhangGuaguaPDF-Setup-2.3.0-x64.exe) · [查看所有版本](https://github.com/sscchh-shucl/ZhangGuaguaPDF/releases)
+[下载 Windows x64 安装包（v2.3.1）](https://github.com/sscchh-shucl/ZhangGuaguaPDF/releases/download/v2.3.1/ZhangGuaguaPDF-Setup-2.3.1-x64.exe) · [查看所有版本](https://github.com/sscchh-shucl/ZhangGuaguaPDF/releases)
 
 在 PDF 原处编辑文字和图片，按段落自动换行。开启跨页重排后，后续正文与图片会随文字增删自动移位。
 
 ![段落编辑预览](docs/paragraph-expanded.png)
 
 100% 本地离线运行的个人 PDF 增强工作台（FastAPI + React + TypeScript），专门针对 Stirling-PDF 与 Adobe Acrobat Pro 之间的高频短板进行补强，且支持与你本机的 Stirling-PDF 桌面版互补联动。
+
+## 2.3.1 跨页合段
+
+在「编辑 PDF」里打开「跨页重排」，单击上一页末段，选择「接上下一页」。如果一段被拆成多个文字框，先点首框，再按住 Shift 点最后一个框。软件会跳过已识别的页眉和页码，按首段样式排版。按 Ctrl+A 选中整段，Ctrl+Z 撤销合并。图片、表格及空白页会中断合并。
+
+![从页尾接上下一页正文](docs/join-pages.png)
 
 ## 2.3.0 跨页重排
 

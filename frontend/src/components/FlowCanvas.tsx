@@ -8,7 +8,7 @@ interface Strip {
   size?:number; start?:number; end?:number; digits?:TextItem; pageLabel?:string;
 }
 interface Plan {
-  width:number; height:number; fields:Record<string,TextItem>; pages:Strip[][]; sourceCount:number;
+  nextIds:Record<string,string>; width:number; height:number; fields:Record<string,TextItem>; pages:Strip[][]; sourceCount:number;
 }
 type Props = {docId:string; zoom:number; initialPage:number};
 
@@ -98,6 +98,40 @@ export function FlowCanvas({docId,zoom,initialPage}:Props) {
       view.current.scrollTop+=y-frame.top-frame.height/2;
   },[focusLine,focusStrip,selected,zoom,row]);
 
+  const tail=selected?.joinedIds?.slice(-1)[0]??selected?.id;
+  const next=tail&&plan?.nextIds[tail];
+  const across=tail&&next&&plan&&plan.fields[tail].page!==plan.fields[next].page;
+  function joinTo(target:string) {
+    if(!selected||!plan||!next)return;
+    const ids=[...(selected.joinedIds??[])];
+    let text=selected.text;
+    let key:string|undefined=next;
+    let right=selected.rect[2];
+    while(key){
+      const draft=changes.get(key);
+      const part=draft?.kind==='text'?draft:plan.fields[key];
+      if(part.deleted||!part.text.trim())return e.error('请先还原中间已删除的段落');
+      ids.push(key,...(part.joinedIds??[]));
+      const left=text.trimEnd(), suffix=part.text.trimStart();
+      const space=/[a-z0-9,.;:!?)]$/i.test(left)&&/^[a-z0-9(]/i.test(suffix);
+      text=left+(space?' ':'')+suffix;
+      right=Math.max(right,part.rect[2]);
+      if(key===target)break;
+      key=plan.nextIds[ids[ids.length-1]];
+    }
+    if(!key)return e.error('请选择当前段之后的正文，不能跨过图片、表格或空白页');
+    if(text.length>20000||ids.length>1500)return e.error('所选文字过长，请分段合并');
+    const [x,y,,bottom]=selected.rect;
+    e.change({...selected,text,joinedIds:ids,rect:[x,y,right,bottom]});
+    const input=view.current?.querySelector('textarea');
+    if(input){
+      const pos=selected.text.length;
+      setPosition(pos);
+      input.focus({preventScroll:true});
+      input.setSelectionRange(pos,pos);
+    }
+  }
+
   function band(s:Strip,p:number) {
     const source=plan!.fields[s.id];
     const draft=changes.get(s.id);
@@ -119,12 +153,18 @@ export function FlowCanvas({docId,zoom,initialPage}:Props) {
     const item:TextItem={...text,rect:[left,0,right,viewHeight/height],
       firstIndent:s.start&&!editing?0:text.firstIndent,
       wrapped:editing?text.wrapped:(text.wrapped??text.text).split('\n').slice(s.start,s.end).join('\n')};
-    return <div className={'flow-block'+(editing?' is-writing':'')} key={editing?'input-'+s.id:key} data-flow-id={key}
+    return <div className={'flow-block'+(editing?' is-writing':active?' is-linked':'')} key={editing?'input-'+s.id:key} data-flow-id={key}
       onSelect={ev=>{if(ev.target instanceof HTMLTextAreaElement)setPosition(ev.target.selectionEnd)}}
       onInput={ev=>{if(ev.target instanceof HTMLTextAreaElement)setPosition(ev.target.selectionEnd)}}
       style={{top,left:left*width*zoom,width:(right-left)*width*zoom,height:viewHeight*zoom}}
       onPointerDown={ev=>{
         ev.stopPropagation();
+        if(ev.shiftKey && selected && !active && ev.button===0){
+          ev.preventDefault();
+          if(!next)return e.error('后面没有可合并的连续正文');
+          joinTo(s.id);
+          return;
+        }
         if(editing || ev.button!==0)return;
         ev.preventDefault();
         const box=ev.currentTarget.getBoundingClientRect();
@@ -153,7 +193,11 @@ export function FlowCanvas({docId,zoom,initialPage}:Props) {
   }
   return <>
     <div className={'flow-info'+(error?' flow-error':'')} role="status">
-      {error || (busy?'正在重排…':plan&&'原稿 '+plan.sourceCount+' 页　→　重排后 '+plan.pages.length+' 页　·　图片整张移动，页眉页脚固定')}
+      {selected&&next&&<button type="button" className="flow-join" disabled={busy}
+        onMouseDown={ev=>ev.preventDefault()} onClick={()=>joinTo(next)}
+        title="按首段格式连续编辑，可按 Ctrl+Z 撤销">{across?'接上下一页':'合并下一段'}</button>}
+      {selected?.joinedIds?.length ? '已合并 '+(selected.joinedIds.length+1)+' 个正文块　':''}
+      {error || (busy?'正在重排…':plan&&'原稿 '+plan.sourceCount+' 页　→　重排后 '+plan.pages.length+' 页　·　先点首段，再按住 Shift 点末段合并，自动跳过页眉和页码')}
     </div>
     <div className="flow-scroll" ref={view} onPointerDown={()=>e.select(null)}>
       {plan&&<div className="flow-paper" style={{width:width*zoom,height:plan.pages.length*stride}}>

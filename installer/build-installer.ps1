@@ -30,4 +30,4 @@ if (-not (Test-Path $IsccExe)) { throw "未找到 Inno Setup 编译器：$IsccEx
 & $IsccExe (Join-Path $InstallerDir "pdf_studio_pro.iss")
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup 编译失败" }
 
-Write-Host "`n打包完成！安装包已输出至：$(Join-Path (Split-Path -Parent $ProjectRoot) '张瓜瓜PDF-安装包-2.3.0-x64.exe')" -ForegroundColor Green
+Write-Host "`n打包完成！安装包已输出至：$(Join-Path (Split-Path -Parent $ProjectRoot) '张瓜瓜PDF-安装包-2.3.1-x64.exe')" -ForegroundColor Green

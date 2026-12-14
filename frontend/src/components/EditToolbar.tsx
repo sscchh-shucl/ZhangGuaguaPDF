@@ -71,7 +71,7 @@ export function EditToolbar({save}:{save:()=>void}) {
   }
   return <div className="edit-strip" role="toolbar" aria-label="对象格式" key={a?.id}
     onMouseDown={event=>{if((event.target as HTMLElement).closest('button')) event.preventDefault()}}>
-    {!a && <span className="edit-help">{e.flow?'单击虚线框编辑正文，后续段落与图片会自动移位。保存或撤销修改后可退出重排。':e.tool==='select'?(e.paragraphMode?'单击段内任意一行，增删文字会自动换行。表格或独立短句可切换到「逐行」。':'单击一行修改。若要手动组合段落，先点首行，再按住 Shift 点同栏末行。'):
+    {!a && <span className="edit-help">{e.flow?'跨页段落可点页末正文，再选「接上下一页」。也可按住 Shift 点末段，合并后沿用首段格式。':e.tool==='select'?(e.paragraphMode?'单击段内任意一行，增删文字会自动换行。表格或独立短句可切换到「逐行」。':'单击一行修改。若要手动组合段落，先点首行，再按住 Shift 点同栏末行。'):
       e.tool==='text'?'单击页面放置文本框，按 Enter 换行。':'单击页面放置图片，拖动角点调整大小。'}</span>}
     {a?.kind==='text' && <>
       {!a.originalRects&&!e.paragraphMode&&a.originalRect&&<span className="edit-count">Shift + 点末行合段</span>}
