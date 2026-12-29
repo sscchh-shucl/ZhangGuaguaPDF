@@ -62,6 +62,7 @@ import { EditorContext, usePageEdits } from './components/pageEdits';
 import { FlowCanvas } from './components/FlowCanvas';
 import { EditTools, EditToolbar } from './components/EditToolbar';
 import { OrganizePagesView } from './components/OrganizePagesView';
+import { PrintDialog } from './components/PrintDialog';
 import { PropertiesModal } from './components/PropertiesModal';
 import { ProToolsDrawer } from './components/ProToolsDrawer';
 import { SignaturePadModal } from './components/SignaturePadModal';
@@ -222,6 +223,18 @@ export function App() {
     setAddBookmarkSignal((n) => n + 1);
   }, [activeDoc?.isPdf, ribbonTab]);
 
+  const [printOpen, setPrintOpen] = useState(false);
+  const handlePrint = useCallback(() => {
+    if (!activeDoc?.isPdf || isBusy) return;
+    if (activeDoc.metadata.encrypted) {
+      setErrorMessage('请先解锁 PDF 再打印');
+    } else if (drafts.length || redactions.length || editor.count || addedImages.length || addedTexts.length) {
+      setErrorMessage('有未保存的修改。请先保存或应用修改，再打印生成的 PDF。');
+    } else {
+      setPrintOpen(true);
+    }
+  }, [activeDoc, isBusy, drafts.length, redactions.length, editor.count, addedImages.length, addedTexts.length]);
+
   // 全局快捷键：Ctrl+F 全文搜索、Ctrl+B 将当前页加入书签、Ctrl+P 打印
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -237,12 +250,12 @@ export function App() {
         triggerQuickAddBookmark();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
         e.preventDefault();
-        window.print();
+        handlePrint();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [triggerQuickAddBookmark]);
+  }, [triggerQuickAddBookmark, handlePrint]);
 
   const handleOpenFileClick = useCallback(() => {
     if (isDesktopNativeApp()) {
@@ -423,10 +436,6 @@ export function App() {
     }
   };
 
-  const handlePrint = () => {
-    if (!activeDoc) return;
-    window.print();
-  };
 
   const currentDim = readerMeta?.pages[Math.max(0, currentPage - 1)];
 
@@ -446,6 +455,14 @@ export function App() {
     >
       <input ref={fileInputRef} type="file" accept=".pdf,application/pdf" style={{ display: 'none' }} onChange={handleFileChange} />
 
+      {printOpen && activeDoc && (
+        <PrintDialog key={activeDoc.id} doc={activeDoc} currentPage={currentPage}
+          close={() => setPrintOpen(false)}
+          submitted={() => {
+            setPrintOpen(false);
+            setLastResult({ success: true, message: '已提交到打印队列', extra: {} });
+          }} />
+      )}
       {dragActive && (
         <div className="drop-overlay">
           <div className="drop-overlay-box">
@@ -468,7 +485,7 @@ export function App() {
           <button type="button" className="qbtn" disabled={!activeDoc || isBusy} onClick={() => activeDoc && (totalWysiwygOps ? void handleSaveWysiwyg(true) : void exportDocument(activeDoc))} title="另存为">
             <Download size={14} /> 另存为
           </button>
-          <button type="button" className="qbtn" disabled={!activeDoc} onClick={handlePrint} title="打印 (Ctrl+P)">
+          <button type="button" className="qbtn" disabled={!activeDoc?.isPdf || isBusy} onClick={handlePrint} title="打印 (Ctrl+P)">
             <Printer size={14} /> 打印
           </button>
           <button type="button" className="qbtn" disabled={!activeDoc || Boolean(activeDoc.metadata.encrypted)} onClick={() => setShowPropsModal(true)} title="查看与修改文档属性">

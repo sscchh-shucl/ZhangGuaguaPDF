@@ -6,10 +6,12 @@ from __future__ import annotations
 
 from urllib.parse import quote
 
-from fastapi import APIRouter, File, Query, UploadFile
+import pymupdf as fitz
+from fastapi import HTTPException, APIRouter, File, Query, UploadFile
 from fastapi.responses import FileResponse, Response
 
 from app.schema.common import DocumentInfo
+from app.service.print_service import validate_pages
 from app.service.document_service import document_service
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
@@ -43,6 +45,21 @@ def preview_page(
     """将指定页码实时渲染为高清 PNG 预览图。"""
     png_bytes = document_service.render_page_png(doc_id, page_number, scale=scale)
     return Response(content=png_bytes, media_type="image/png")
+
+
+@router.post("/{doc_id}/print")
+def printable_pdf(doc_id: str, pages: list[int]) -> Response:
+    """浏览器模式直接交给 PDF 查看器打印，避免网页页眉和阅读区分页。"""
+    doc, path = document_service.get_pdf_path(doc_id)
+    try:
+        validate_pages(pages, doc.page_count)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    if pages == list(range(1, doc.page_count + 1)):
+        return FileResponse(path, media_type="application/pdf")
+    with fitz.open(path) as pdf:
+        pdf.select([p - 1 for p in pages])
+        return Response(pdf.tobytes(garbage=1), media_type="application/pdf")
 
 
 @router.get("/{doc_id}/download")

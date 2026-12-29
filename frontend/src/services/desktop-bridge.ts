@@ -7,6 +7,9 @@
 import type { DocumentInfo } from '../types/pdf-studio';
 
 interface PyWebviewApi {
+  list_printers: () => Promise<{ names: string[]; default: string; error?: string }>;
+  print_pdf: (docId: string, pages: number[], printer: string, copies: number) =>
+    Promise<{ ok?: boolean; error?: string }>;
   open_pdf_dialog: () => Promise<{ cancelled?: boolean; document?: DocumentInfo; error?: string }>;
   save_document_as: (
     docId: string,

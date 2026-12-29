@@ -21,20 +21,10 @@ export function useWorkspace() {
   const [lastResult, setLastResult] = useState<OperationResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const refreshDocuments = useCallback(async (selectId?: string) => {
-    const list = await pdfStudioApi.listDocuments();
-    setDocuments(list);
-    if (selectId) {
-      setActiveDocId(selectId);
-      return;
-    }
-    setActiveDocId((prev) => {
-      if (prev && list.some((item) => item.id === prev)) {
-        return prev;
-      }
-      const firstPdf = list.find((item) => item.isPdf);
-      return firstPdf ? firstPdf.id : null;
-    });
+  // 工作区会跨启动保留文件，标签只记录本窗口打开和生成的文档。
+  const registerDocument = useCallback((doc: DocumentInfo, activate = true) => {
+    setDocuments((prev) => [doc, ...prev.filter((item) => item.id !== doc.id)]);
+    if (activate) setActiveDocId(doc.id);
   }, []);
 
   useEffect(() => {
@@ -45,8 +35,8 @@ export function useWorkspace() {
           fetchInitialDesktopDocument(),
         ]);
         setHealth(healthInfo);
-        await refreshDocuments(initialDoc?.id);
         if (initialDoc) {
+          registerDocument(initialDoc);
           setLastResult({
             success: true,
             message: `已打开本地文档「${initialDoc.filename}」（共 ${initialDoc.pageCount} 页）`,
@@ -58,20 +48,20 @@ export function useWorkspace() {
         setErrorMessage(err instanceof Error ? err.message : '无法连接本地服务，请重启软件');
       }
     })();
-  }, [refreshDocuments]);
+  }, [registerDocument]);
 
   // 监听 pywebview 就绪事件：处理桌面窗口延迟注入 api 后拉取初始双击打开的文档
   useEffect(() => {
     const onPywebviewReady = () => {
       void fetchInitialDesktopDocument().then((doc) => {
         if (doc) {
-          void refreshDocuments(doc.id);
+          registerDocument(doc);
         }
       });
     };
     window.addEventListener('pywebviewready', onPywebviewReady);
     return () => window.removeEventListener('pywebviewready', onPywebviewReady);
-  }, [refreshDocuments]);
+  }, [registerDocument]);
 
   const activeDoc = documents.find((d) => d.id === activeDocId) ?? null;
 
@@ -81,7 +71,7 @@ export function useWorkspace() {
       setUploading(true);
       try {
         const created = await pdfStudioApi.uploadPdf(file);
-        await refreshDocuments(created.id);
+        registerDocument(created);
         setLastResult({
           success: true,
           message: `已打开文档「${created.filename}」（共 ${created.pageCount} 页）`,
@@ -94,7 +84,7 @@ export function useWorkspace() {
         setUploading(false);
       }
     },
-    [refreshDocuments],
+    [registerDocument],
   );
 
   const openViaNativeDialog = useCallback(async (): Promise<boolean> => {
@@ -103,7 +93,7 @@ export function useWorkspace() {
     try {
       const doc = await nativeOpenPdfDialog();
       if (doc) {
-        await refreshDocuments(doc.id);
+        registerDocument(doc);
         setLastResult({
           success: true,
           message: `已打开文档「${doc.filename}」（共 ${doc.pageCount} 页）`,
@@ -118,7 +108,7 @@ export function useWorkspace() {
     } finally {
       setUploading(false);
     }
-  }, [refreshDocuments]);
+  }, [registerDocument]);
 
   const exportDocument = useCallback(async (doc: DocumentInfo) => {
     setErrorMessage(null);
@@ -148,7 +138,7 @@ export function useWorkspace() {
         const res = await action();
         setLastResult(res as OperationResult);
         if (res.document) {
-          await refreshDocuments();
+          registerDocument(res.document, false);
         }
         return res;
       } catch (err) {
@@ -158,7 +148,7 @@ export function useWorkspace() {
         setBusyMessage(null);
       }
     },
-    [refreshDocuments],
+    [registerDocument],
   );
 
   const removeDocument = useCallback(
@@ -166,12 +156,16 @@ export function useWorkspace() {
       setErrorMessage(null);
       try {
         await pdfStudioApi.deleteDocument(docId);
-        await refreshDocuments();
+        setDocuments((prev) => prev.filter((item) => item.id !== docId));
+        setActiveDocId((prev) => prev === docId
+          ? documents.find((item) => item.isPdf && item.id !== docId)?.id ?? null
+          : prev);
+        setLastResult((prev) => prev?.document?.id === docId ? null : prev);
       } catch (err) {
         setErrorMessage(err instanceof Error ? err.message : '删除文档失败');
       }
     },
-    [refreshDocuments],
+    [documents],
   );
 
   const clearWorkspace = useCallback(async () => {

@@ -892,6 +892,16 @@ export function AcrobatCanvas({
   onPickStampPoint,
   viewportRef,
 }: AcrobatCanvasProps) {
+  const [railWidth, setRailWidth] = useState(() => {
+    try { return Number(localStorage.getItem('readerRailWidth')) || 224; }
+    catch { return 224; }
+  });
+  const resizeRail = (width: number) => {
+    const next = Math.round(Math.max(160, Math.min(width, 520, window.innerWidth * 0.5)));
+    setRailWidth(next);
+    try { localStorage.setItem('readerRailWidth', String(next)); } catch { /* 允许禁用存储 */ }
+  };
+
   // 左侧书签栏原地新增与行内编辑状态
   const [addingBookmark, setAddingBookmark] = useState(false);
   const [newBmTitle, setNewBmTitle] = useState('');
@@ -1084,7 +1094,29 @@ export function AcrobatCanvas({
   return (
     <div className="reader-body">
       {showRail && (
-        <aside className="reader-rail">
+        <aside className="reader-rail" style={{ width: railWidth }}>
+          <div
+            role="separator" tabIndex={0} aria-orientation="vertical" aria-label="调整侧栏宽度"
+            aria-valuemin={160} aria-valuemax={520} aria-valuenow={railWidth}
+            className="rail-resizer" title="拖动调整宽度，双击恢复默认"
+            onPointerDown={(e) => {
+              if (e.button !== 0) return;
+              e.preventDefault();
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+              if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                resizeRail(e.clientX - e.currentTarget.parentElement!.getBoundingClientRect().left);
+              }
+            }}
+            onDoubleClick={() => resizeRail(224)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                resizeRail(railWidth + (e.key === 'ArrowLeft' ? -12 : 12));
+              }
+            }}
+          />
           <div className="reader-rail-tabs four-cols">
             <button type="button" className={railTab === 'thumbnails' ? 'active' : ''} onClick={() => onRailTabChange('thumbnails')}>
               缩略图
@@ -1110,7 +1142,7 @@ export function AcrobatCanvas({
                   onClick={() => scrollToPage(pg.page)}
                 >
                   <img
-                    src={`/api/documents/${activeDoc.id}/preview/${pg.page}?scale=0.45`}
+                    src={`/api/documents/${activeDoc.id}/preview/${pg.page}?scale=0.85`}
                     alt={`第 ${pg.page} 页`}
                     loading="lazy"
                   />

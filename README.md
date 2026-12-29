@@ -1,12 +1,22 @@
 # 张瓜瓜PDF
 
-[下载 Windows x64 安装包（v2.3.1）](https://github.com/sscchh-shucl/ZhangGuaguaPDF/releases/download/v2.3.1/ZhangGuaguaPDF-Setup-2.3.1-x64.exe) · [查看所有版本](https://github.com/sscchh-shucl/ZhangGuaguaPDF/releases)
+[下载 Windows x64 安装包（v2.3.2）](https://github.com/sscchh-shucl/ZhangGuaguaPDF/releases/download/v2.3.2/ZhangGuaguaPDF-Setup-2.3.2-x64.exe) · [查看所有版本](https://github.com/sscchh-shucl/ZhangGuaguaPDF/releases)
 
 在 PDF 原处编辑文字和图片，按段落自动换行。开启跨页重排后，后续正文与图片会随文字增删自动移位。
 
 ![段落编辑预览](docs/paragraph-expanded.png)
 
 100% 本地离线运行的个人 PDF 增强工作台（FastAPI + React + TypeScript），专门针对 Stirling-PDF 与 Adobe Acrobat Pro 之间的高频短板进行补强，且支持与你本机的 Stirling-PDF 桌面版互补联动。
+
+## 2.3.2 打印与阅读
+
+拖动左侧导览栏的右边缘可以调整宽度，双击边缘恢复默认值。新窗口只显示本次打开或生成的文档，不会自动恢复历史标签。
+
+点击「打印」或按 Ctrl+P，在中文预览中选择全部页面、当前页或自定义页码（例如 1-3，5，8）。打印前请保存编辑、批注并应用涂黑。Windows 桌面版可选择打印机和份数，按默认纸张逐页匹配方向并等比缩放。桌面打印以图像输出，浏览器版将选中的 PDF 页面交给浏览器打印。两种方式都不会把阅读器标题印到纸上。
+
+可选择奇数页、偶数页或逆序打印。右下角的缩放只调整预览，不影响打印尺寸。
+
+![中文打印预览](docs/print-preview.png)
 
 ## 2.3.1 跨页合段
 

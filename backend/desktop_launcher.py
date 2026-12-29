@@ -30,6 +30,7 @@ from app.core.config import SETTINGS, configure_logging, get_runtime_bundle_root
 from app.main import app
 from app.service.document_service import document_service
 from app.service.reader_service import reader_service
+from app.service import print_service
 
 configure_logging(SETTINGS.log_level)
 logger = logging.getLogger("pdf_studio_pro.desktop")
@@ -137,6 +138,22 @@ class DesktopBridge:
         except (OSError, ValueError, RuntimeError) as exc:
             logger.error("Failed to open PDF via native dialog: %s", exc)
             return {"error": str(exc)}
+
+    def list_printers(self) -> dict[str, Any]:
+        try:
+            return print_service.printers()
+        except Exception:
+            logger.exception("Failed to enumerate printers")
+            return {"error": "无法读取打印机，请检查 Windows 打印服务"}
+
+    def print_pdf(self, doc_id: str, pages: list[int], printer: str, copies: int) -> dict[str, Any]:
+        try:
+            _, path = document_service.get_pdf_path(doc_id)
+            print_service.print_pdf(path, pages, printer, copies)
+            return {"ok": True}
+        except Exception as exc:
+            logger.exception("Failed to print PDF")
+            return {"error": f"打印未完成，请检查打印队列。{str(exc).splitlines()[0] if str(exc) else ''}"}
 
     def save_document_as(self, doc_id: str, suggested_name: str) -> dict[str, Any]:
         """弹出 Windows 原生「另存为」对话框，将处理结果直接保存到目标位置。"""
