@@ -1,115 +1,107 @@
 .print-dialog {
-  --office-blue: #215692;
-  width: 100vw;
-  height: 100vh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
+  --ink: #174f8a;
+  --edge: #cbd2db;
+  width: min(890px, 94vw);
+  height: min(608px, 92vh);
   padding: 0;
-  border: 0;
-  color: #252525;
-  font: 14px/1.5 'Microsoft YaHei UI', sans-serif;
-  accent-color: var(--office-blue);
+  margin: auto;
+  color: #222e3d;
+  font: 13px/1.5 'Microsoft YaHei UI', sans-serif;
+  border: 1px solid #a6b2bf;
+  border-radius: 8px;
+  box-shadow: 0 14px 48px #0d1a3140;
+  accent-color: var(--ink);
 }
+.print-dialog::backdrop { background: #17253748; }
 .print-dialog[open] {
   display: grid;
-  grid-template-columns: clamp(342px, 30vw, 420px) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: 45% minmax(0, 1fr);
+  grid-template-rows: 46px minmax(0, 1fr) 56px;
 }
 .print-dialog :is(input, select, button) { font: inherit; color: inherit; }
-.print-dialog button { cursor: pointer; background: transparent; border: none; }
-.print-dialog button:disabled { opacity: .46; cursor: default; }
-.print-settings {
-  padding: 28px clamp(26px, 3vw, 48px);
-  overflow: auto;
-  border-right: 1px solid #c8cbd0;
-}
-.print-settings header, .print-command, .print-row, .print-paper, .print-nav, .print-preview header,
-.print-settings label { display: flex; align-items: center; gap: 12px; }
-.print-settings header { color: var(--office-blue); gap: 18px; margin-bottom: 24px; }
-.print-settings header button {
-  display: grid;
+.print-dialog button {
+  cursor: pointer;
+  background: white;
+  border: 1px solid #adb7c4;
+  border-radius: 4px;
+  display: inline-grid;
   place-items: center;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  padding: 0;
+  min-height: 30px;
 }
-.print-settings h1 { font-weight: 400; font-size: 30px; margin: 0; }
-.print-settings h2 {
-  font-size: 17px;
-  font-weight: 500;
-  color: var(--office-blue);
-  margin: 22px 0 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid #d6dbe1;
-}
-.print-settings fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
-.print-command { display: grid; grid-template-columns: 94px 1fr; gap: 2px 24px; }
-.print-command .print-submit {
-  grid-row: span 2;
+.print-dialog button:disabled { opacity: .45; cursor: default; }
+.print-dialog button:enabled:hover { background: #e7f0fc; border-color: #6595c4; }
+.print-dialog header, .print-dialog footer, .print-nav, .print-settings label, .print-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 6px;
-  height: 86px;
-  background: var(--office-blue);
-  color: white;
-  font-size: 15px;
+  gap: 10px;
 }
-.print-command .print-submit:hover:enabled { background: #173f70; }
-.print-command span, .print-settings p { color: #64686e; font-size: 13px; margin: 2px 0 0; }
-.print-settings :is(input:not([type=checkbox]), select) {
-  border: 1px solid #a9afb7;
-  background: #fff;
-  border-radius: 0;
-  height: 33px;
-  min-width: 0;
-  padding: 0 8px;
+.print-dialog > header, .print-dialog footer { grid-column: 1 / -1; padding: 0 18px; }
+.print-dialog > header { border-bottom: 1px solid var(--edge); }
+.print-dialog > header strong { font-size: 16px; white-space: nowrap; }
+.print-dialog > header span {
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #586575;
 }
-.print-settings .print-command input[type=number] { max-width: 80px; }
-.print-settings .print-picker { position: relative; }
-.print-settings .print-picker select { height: 46px; padding-left: 42px; text-overflow: ellipsis; }
-.print-picker svg { position: absolute; left: 11px; pointer-events: none; color: #47586a; }
-.print-row { margin-top: 12px; }
-.print-row label { gap: 6px; }
-.print-row input[type=checkbox] { width: 15px; height: 15px; margin: 0; }
-.print-settings small { display: block; color: var(--danger); overflow-wrap: anywhere; margin-top: 8px; }
-.print-settings .print-cancel { margin-top: 30px; border: 1px solid #929ba4; padding: 5px 32px; }
-.print-dialog button:enabled:hover:not(.print-submit), .print-settings select:hover { background-color: #e3edf7; }
+.print-dialog > header svg { color: var(--ink); }
+.print-settings { padding: 16px 20px; overflow: auto; }
+.print-settings fieldset { padding: 0; margin: 0; border: none; min-width: 0; display: grid; gap: 10px; }
+.print-settings h2 {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.print-settings h2::after { content: ''; flex: 1; height: 1px; background: #dce2e9; }
+.print-settings :is(select, input:not([type=checkbox])) {
+  background: white;
+  min-width: 0;
+  width: 0;
+  flex: 1;
+  height: 31px;
+  border-radius: 3px;
+  border: 1px solid #b1bdcb;
+  padding: 0 6px;
+  text-overflow: ellipsis;
+}
+.print-settings label { min-width: 0; flex: 1; gap: 7px; white-space: nowrap; }
+.print-settings .check { flex: none; }
+.print-settings input[type=checkbox] { margin: 0; }
+.print-settings .copies { flex: 0 0 105px; }
+.print-settings p { color: #596574; font-size: 12px; margin: -3px 0 0; }
+.print-dialog small { color: #a33a16; font-size: 12px; overflow-wrap: anywhere; }
+.print-modes { display: grid; grid-template-columns: repeat(4, 1fr); }
+.print-modes button { border-radius: 0; margin-right: -1px; height: 34px; }
+.print-modes button:first-child { border-radius: 4px 0 0 4px; }
+.print-modes button:last-child { border-radius: 0 4px 4px 0; margin: 0; }
+.print-modes button[aria-pressed=true] { z-index: 1; border-color: var(--ink); color: var(--ink); background: #e5effc; font-weight: 600; }
 .print-preview {
   display: grid;
-  grid-template-rows: 54px minmax(0, 1fr) 50px;
-  background: #e8eaed;
+  grid-template-rows: 40px minmax(0, 1fr) auto 42px;
   min-width: 0;
+  background: #e8ecf1;
+  border-left: 1px solid var(--edge);
 }
-.print-preview header { padding: 0 28px; justify-content: space-between; color: #505962; font-size: 13px; }
-.print-preview header span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.print-preview header span + span { flex-shrink: 0; }
-.print-sheet { display: flex; overflow: auto; padding: 8px 24px 24px; }
-.print-sheet img, .print-sheet span { flex: none; margin: auto; }
-.print-sheet img {
-  max-width: none;
-  height: auto;
-  box-shadow: 0 0 0 1px #0002, 1px 3px 9px #0003;
-}
-.print-nav {
-  padding: 0 20px;
-  gap: 6px;
-  border-top: 1px solid #d0d3d6;
-  background: #f7f8f9;
-  font-size: 13px;
-}
-.print-nav button { display: grid; place-items: center; width: 32px; height: 32px; }
-.print-nav input { width: clamp(85px, 10vw, 160px); height: 4px; }
+.print-preview header { justify-content: space-between; padding: 0 16px; }
+.print-sheet { display: flex; overflow: auto; padding: 5px 16px 10px; }
+.print-sheet img, .print-sheet span { margin: auto; flex: none; }
+.print-sheet img { max-width: none; height: auto; box-shadow: 0 0 0 1px #0002, 0 2px 7px #0003; }
+.print-sheet span { flex-shrink: 1; }
+.print-source { min-height: 25px; font-size: 12px; color: #4a5868; text-align: center; padding: 2px 8px 5px; }
+.print-nav { font-variant-numeric: tabular-nums; background: #f5f7fa; padding: 0 12px; gap: 4px; border-top: 1px solid var(--edge); }
+.print-nav button, .print-dialog > header button { width: 30px; border: none; background: transparent; }
 .print-zoom { margin-left: auto; }
+.print-dialog footer { border-top: 1px solid var(--edge); }
+.print-dialog footer > :first-child { flex: 1; overflow: auto; max-height: 50px; }
+.print-dialog footer button { min-width: 80px; height: 32px; }
+.print-dialog .print-submit { background: var(--ink); color: white; border-color: transparent; }
+.print-dialog .print-submit:hover:enabled { background: #103d69; }
 .print-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; }
-@media (max-height: 740px) {
-  .print-settings { padding-block: 16px; }
-  .print-settings header { margin-bottom: 12px; }
-  .print-settings h2 { margin: 14px 0 8px; }
-  .print-settings .print-cancel { margin-top: 16px; }
-}
+
+.print-settings .paper-row label:last-child { flex: 0 0 108px; }
+.print-settings .paper-row select { font-size: 12px; }

@@ -183,6 +183,7 @@ export function useWorkspace() {
   return {
     health,
     documents,
+    registerDocument,
     activeDoc,
     activeDocId,
     setActiveDocId,

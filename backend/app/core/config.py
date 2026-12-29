@@ -79,7 +79,7 @@ def load_settings() -> AppSettings:
 
     return AppSettings(
         app_name="张瓜瓜PDF",
-        version="2.3.2",
+        version="2.3.3",
         workspace_dir=workspace_dir,
         uploads_dir=uploads_dir,
         outputs_dir=outputs_dir,

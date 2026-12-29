@@ -27,6 +27,7 @@ from typing import Any
 import uvicorn
 
 from app.core.config import SETTINGS, configure_logging, get_runtime_bundle_root, is_frozen_app
+from app.core.desktop_instance import DesktopInstance
 from app.main import app
 from app.service.document_service import document_service
 from app.service.reader_service import reader_service
@@ -146,10 +147,17 @@ class DesktopBridge:
             logger.exception("Failed to enumerate printers")
             return {"error": "无法读取打印机，请检查 Windows 打印服务"}
 
-    def print_pdf(self, doc_id: str, pages: list[int], printer: str, copies: int) -> dict[str, Any]:
+    def printer_settings(self, printer: str, paper: str) -> dict[str, Any]:
+        try:
+            return print_service.capabilities(printer, paper)
+        except Exception:
+            logger.exception("Failed to read printer settings")
+            return {"error": "无法读取设备设置，请刷新或更换打印机"}
+
+    def print_pdf(self, doc_id: str, pages: list[int], printer: str, copies: int, options: dict) -> dict[str, Any]:
         try:
             _, path = document_service.get_pdf_path(doc_id)
-            print_service.print_pdf(path, pages, printer, copies)
+            print_service.print_pdf(path, pages, printer, copies, options)
             return {"ok": True}
         except Exception as exc:
             logger.exception("Failed to print PDF")
@@ -218,6 +226,33 @@ def _preload_cli_pdf(pdf_arg: str | None) -> dict[str, Any] | None:
         return None
 
 
+def _open_in_window(window, path: str) -> None:
+    if not window.events.loaded.wait(30):
+        logger.error("桌面窗口未就绪")
+        return
+    if window.native is not None:
+        hwnd = ctypes.c_void_p(window.native.Handle.ToInt64())
+        user = ctypes.windll.user32
+        if user.IsIconic(hwnd):
+            user.ShowWindowAsync(hwnd, 9)  # SW_RESTORE，保留原来的最大化状态
+        user.SetForegroundWindow(hwnd)
+    if not path:
+        return
+    try:
+        doc = reader_service.open_local_pdf(path)
+        detail = {"document": doc.model_dump()}
+    except (ValueError, OSError, RuntimeError) as exc:
+        detail = {"error": str(exc)}
+    # React 可能仍在首次挂载。事件被接收后即停止重试，不回读整个工作区。
+    script = ("!window.dispatchEvent(new CustomEvent('desktop-open-pdf',"
+              "{cancelable:true,detail:" + json.dumps(detail) + "}))")
+    for _ in range(100):
+        if window.evaluate_js(script):
+            return
+        time.sleep(.1)
+    logger.error("阅读器未接收打开请求")
+
+
 def main() -> None:
     """桌面原生应用主入口。"""
     parser = argparse.ArgumentParser(description=SETTINGS.app_name)
@@ -229,6 +264,23 @@ def main() -> None:
     args, _ = parser.parse_known_args()
 
     _set_windows_app_id()
+    instance = None
+    if os.name == "nt" and not (args.headless or args.no_tray):
+        instance = DesktopInstance(SETTINGS.workspace_dir)
+    try:
+        if instance and not instance.acquire_or_forward(args.file):
+            return
+        _run(args, instance)
+    except TimeoutError as exc:
+        if not instance:
+            raise
+        ctypes.windll.user32.MessageBoxW(None, str(exc), SETTINGS.app_name, 0x30)
+    finally:
+        if instance:
+            instance.close()
+
+
+def _run(args, instance: DesktopInstance | None) -> None:
     port = _find_free_port(args.port)
     url = f"http://{HOST}:{port}"
     initial_doc = _preload_cli_pdf(args.file)
@@ -278,6 +330,9 @@ def main() -> None:
         text_select=True,
     )
     bridge.attach_window(window)
+    if instance:
+        threading.Thread(target=instance.serve, args=(lambda path: _open_in_window(window, path),),
+                         name="desktop-open", daemon=True).start()
 
     # 启动基于 Windows 内置 Edge WebView2 的原生桌面窗口（关闭窗口即优雅退出本地服务）
     icon_path = _resolve_icon_path()

@@ -11,7 +11,7 @@ from fastapi import HTTPException, APIRouter, File, Query, UploadFile
 from fastapi.responses import FileResponse, Response
 
 from app.schema.common import DocumentInfo
-from app.service.print_service import validate_pages
+from app.service.print_layout import PrintRequest, compose, layout, validate_pages
 from app.service.document_service import document_service
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
@@ -45,6 +45,33 @@ def preview_page(
     """将指定页码实时渲染为高清 PNG 预览图。"""
     png_bytes = document_service.render_page_png(doc_id, page_number, scale=scale)
     return Response(content=png_bytes, media_type="image/png")
+
+
+@router.post("/{doc_id}/print-layout")
+def print_layout(doc_id: str, request: PrintRequest, side: int | None = Query(None, ge=0)) -> Response:
+    """按相同的纸面布局返回单面预览或整份排版后的 PDF。"""
+    _, path = document_service.get_pdf_path(doc_id)
+    with fitz.open(path) as pdf, fitz.open() as out:
+        try:
+            sides = layout(pdf, request.pages, request.options)
+            if side is None:
+                for item in sides:
+                    compose(pdf, out, item, request.options)
+                return Response(out.tobytes(garbage=3, deflate=True), media_type="application/pdf")
+            if side >= len(sides):
+                raise ValueError("纸面序号超出范围")
+            item = sides[side]
+            page = compose(pdf, out, item, request.options)
+            scale = min(1.65, 1900 / max(item.width, item.height))
+            png = page.get_pixmap(matrix=fitz.Matrix(scale, scale)).tobytes("png")
+            return Response(png, media_type="image/png", headers={
+                "X-Sides": str(len(sides)), "X-Label": quote(item.label),
+                "X-Pages": ",".join(str(n or 0) for n in item.numbers),
+                "X-Clipped": str(int(any(s.clipped for s in sides))),
+                "X-Width": str(item.width), "X-Height": str(item.height),
+            })
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
 
 
 @router.post("/{doc_id}/print")

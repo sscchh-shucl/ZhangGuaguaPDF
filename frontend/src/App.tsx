@@ -101,6 +101,7 @@ export function App() {
   const {
     health,
     documents,
+    registerDocument,
     activeDoc,
     activeDocId,
     setActiveDocId,
@@ -198,9 +199,11 @@ export function App() {
       setReaderMeta(null);
       return;
     }
+    let stale = false;
     void pdfStudioApi
       .getReaderMeta(activeDoc.id)
       .then((meta) => {
+        if (stale) return;
         setReaderMeta(meta);
         setBookmarksDraft(meta.bookmarks);
         setBookmarksDirty(false);
@@ -212,7 +215,8 @@ export function App() {
           }
         }
       })
-      .catch(() => setReaderMeta(null));
+      .catch(() => { if (!stale) setReaderMeta(null); });
+    return () => { stale = true; };
   }, [activeDoc?.id, activeDoc?.isPdf, activeDoc?.metadata.encrypted]);
 
   const triggerQuickAddBookmark = useCallback(() => {
@@ -224,6 +228,30 @@ export function App() {
   }, [activeDoc?.isPdf, ribbonTab]);
 
   const [printOpen, setPrintOpen] = useState(false);
+  // 外部双击打开新标签时，不打断正在编辑或打印的文档。
+  useEffect(() => {
+    const openExternal = (event: Event) => {
+      event.preventDefault();
+      const { document: doc, error } = (event as CustomEvent<{ document?: DocumentInfo; error?: string }>).detail;
+      if (!doc) {
+        setErrorMessage(error || '无法打开 PDF');
+        return;
+      }
+      const keepCurrent = !!activeDoc && (isBusy || printOpen || bookmarksDirty || ribbonTab !== 'home'
+        || !!drawerTool || !!document.querySelector('dialog[open]') || !!drafts.length || !!redactions.length
+        || !!editor.count || !!addedImages.length || !!addedTexts.length);
+      registerDocument(doc, !keepCurrent);
+      if (!keepCurrent) {
+        setShowPropsModal(false);
+        setRibbonTab('home');
+      }
+      setLastResult({ success: true, message: '已在新标签打开「' + doc.filename + '」', document: doc, extra: {} });
+    };
+    window.addEventListener('desktop-open-pdf', openExternal);
+    return () => window.removeEventListener('desktop-open-pdf', openExternal);
+  }, [activeDoc, isBusy, printOpen, bookmarksDirty, ribbonTab, drawerTool, drafts.length,
+    redactions.length, editor.count, addedImages.length, addedTexts.length, registerDocument, setErrorMessage, setLastResult]);
+
   const handlePrint = useCallback(() => {
     if (!activeDoc?.isPdf || isBusy) return;
     if (activeDoc.metadata.encrypted) {

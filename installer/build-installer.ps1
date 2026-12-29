@@ -19,7 +19,7 @@ if ($LASTEXITCODE -ne 0) { throw "前端构建失败" }
 
 $env:PYTHONPATH = $BackendDir
 Write-Host "[3/4] 正在使用 PyInstaller 打包全离线独立可执行程序..." -ForegroundColor Cyan
-& $PyInstallerExe --noconfirm `
+& $PyInstallerExe --clean --noconfirm `
     --distpath (Join-Path $InstallerDir "dist") `
     --workpath (Join-Path $InstallerDir "build") `
     (Join-Path $InstallerDir "pdf_studio_pro.spec")
@@ -30,4 +30,4 @@ if (-not (Test-Path $IsccExe)) { throw "未找到 Inno Setup 编译器：$IsccEx
 & $IsccExe (Join-Path $InstallerDir "pdf_studio_pro.iss")
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup 编译失败" }
 
-Write-Host "`n打包完成！安装包已输出至：$(Join-Path (Split-Path -Parent $ProjectRoot) '张瓜瓜PDF-安装包-2.3.2-x64.exe')" -ForegroundColor Green
+Write-Host "`n打包完成！安装包已输出至：$(Join-Path (Split-Path -Parent $ProjectRoot) '张瓜瓜PDF-安装包-2.3.3-x64.exe')" -ForegroundColor Green

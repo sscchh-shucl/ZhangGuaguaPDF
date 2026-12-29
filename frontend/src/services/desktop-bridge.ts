@@ -6,9 +6,18 @@
 
 import type { DocumentInfo } from '../types/pdf-studio';
 
+export type Paper = { key: string; width: number; height: number; mx: number; my: number };
+export type PrinterSettings = {
+  paper: Paper;
+  duplex: boolean;
+  hasA4: boolean;
+  papers: { key: string; name: string; width: number; height: number }[];
+};
+
 interface PyWebviewApi {
+  printer_settings: (printer: string, paper: string) => Promise<PrinterSettings & { error?: string }>;
   list_printers: () => Promise<{ names: string[]; default: string; error?: string }>;
-  print_pdf: (docId: string, pages: number[], printer: string, copies: number) =>
+  print_pdf: (docId: string, pages: number[], printer: string, copies: number, options: object) =>
     Promise<{ ok?: boolean; error?: string }>;
   open_pdf_dialog: () => Promise<{ cancelled?: boolean; document?: DocumentInfo; error?: string }>;
   save_document_as: (

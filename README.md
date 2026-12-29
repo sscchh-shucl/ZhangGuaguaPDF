@@ -1,12 +1,25 @@
 # 张瓜瓜PDF
 
-[下载 Windows x64 安装包（v2.3.2）](https://github.com/sscchh-shucl/ZhangGuaguaPDF/releases/download/v2.3.2/ZhangGuaguaPDF-Setup-2.3.2-x64.exe) · [查看所有版本](https://github.com/sscchh-shucl/ZhangGuaguaPDF/releases)
+[下载 Windows x64 安装包（v2.3.3）](https://github.com/sscchh-shucl/ZhangGuaguaPDF/releases/download/v2.3.3/ZhangGuaguaPDF-Setup-2.3.3-x64.exe) · [查看所有版本](https://github.com/sscchh-shucl/ZhangGuaguaPDF/releases)
 
 在 PDF 原处编辑文字和图片，按段落自动换行。开启跨页重排后，后续正文与图片会随文字增删自动移位。
 
 ![段落编辑预览](docs/paragraph-expanded.png)
 
 100% 本地离线运行的个人 PDF 增强工作台（FastAPI + React + TypeScript），专门针对 Stirling-PDF 与 Adobe Acrobat Pro 之间的高频短板进行补强，且支持与你本机的 Stirling-PDF 桌面版互补联动。
+
+## 2.3.3 打印与多文档阅读
+
+双击 PDF 时，如果张瓜瓜PDF 已在运行，文件会在现有窗口的新标签中打开。若正在编辑或打印，新标签会在后台打开。没有窗口时会启动新窗口。
+
+按 Ctrl+P 打开打印窗口。切换打印机后，纸张和双面选项会按驱动能力更新。优先选择 A4，设备不支持 A4 时使用驱动默认纸张。已修复部分中文纸型名称乱码及尺寸缺失。
+
+- **大小** 支持适合可打印区域、实际大小、仅缩小过大页面和自定义比例。
+- **海报** 可设置平铺比例和重叠宽度，按预览顺序分张打印。
+- **多页** 可将 2、4、6、9 或 16 页排在同一面，按需添加边框。
+- **小册子** 支持左右装订，自动补空白页并按折页顺序排版。建议横向、短边翻转。无法自动双面时可分两次打印正面和背面。
+
+![中文打印预览](docs/print-preview.png)
 
 ## 2.3.2 打印与阅读
 
@@ -15,8 +28,6 @@
 点击「打印」或按 Ctrl+P，在中文预览中选择全部页面、当前页或自定义页码（例如 1-3，5，8）。打印前请保存编辑、批注并应用涂黑。Windows 桌面版可选择打印机和份数，按默认纸张逐页匹配方向并等比缩放。桌面打印以图像输出，浏览器版将选中的 PDF 页面交给浏览器打印。两种方式都不会把阅读器标题印到纸上。
 
 可选择奇数页、偶数页或逆序打印。右下角的缩放只调整预览，不影响打印尺寸。
-
-![中文打印预览](docs/print-preview.png)
 
 ## 2.3.1 跨页合段
 
